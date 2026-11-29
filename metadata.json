@@ -1,0 +1,6 @@
+{
+  "name": "DZ HOST",
+  "description": "منصة استضافة وإدارة بوتات Discord على مدار الساعة باللغة العربية مع عزل العمليات ومراقبة الموارد",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

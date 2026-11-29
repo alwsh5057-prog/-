@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dzhost-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dzhost
+      POSTGRES_USER: dzhost
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong_password}
+    volumes:
+      - dzhost_pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dzhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dzhost:
+    build: .
+    container_name: dzhost-control-plane
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      BOT_RUNTIME_MODE: docker
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?Set TOKEN_ENCRYPTION_KEY in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      SQL_HOST: postgres
+      SQL_DB_NAME: dzhost
+      SQL_USER: dzhost
+      SQL_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong_password}
+      APP_URL: ${APP_URL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+    volumes:
+      - dzhost_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  dzhost_pgdata:
+  dzhost_data:
